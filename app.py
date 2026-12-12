@@ -154,14 +154,14 @@ def ensure_embedded_api_running() -> str:
         )
         thread.start()
 
-        for _ in range(30):
+        for _ in range(120):
             try:
                 resp = requests.get("http://127.0.0.1:8000/health", timeout=0.5)
                 if resp.status_code == 200:
                     return "embedded"
             except Exception:
                 pass
-            time.sleep(0.2)
+            time.sleep(0.5)
     except Exception:
         return "failed"
 

@@ -13,6 +13,7 @@ from src.config import (
     FEATURE_COLUMNS_PATH,
     MODEL_METADATA_PATH,
     MODEL_PATH,
+    TRAIN_END_DATE,
 )
 from src.feature_engineering import FEATURE_COLUMNS, build_single_row_features
 from src.utils import get_logger, load_json
@@ -75,12 +76,70 @@ def load_feature_columns(feature_columns_path: Path = FEATURE_COLUMNS_PATH) -> l
     return [str(c) for c in cols]
 
 
+def _is_cross_version_pickle_error(exc: Exception) -> bool:
+    """Detect scikit-learn / Cython binary incompatibility errors across environments."""
+    msg = str(exc).lower()
+    markers = (
+        "cinit()",
+        "incompatible dtype",
+        "node array",
+        "stack_global",
+        "unsupported pickle protocol",
+        "positional arguments",
+    )
+    return any(marker in msg for marker in markers)
+
+
+def _rebuild_compatible_model(feature_cols: list[str]) -> Any:
+    """
+    Rebuild a compatible RandomForestRegressor in the active Python/scikit-learn runtime
+    when a pre-saved joblib binary cannot be unpickled across scikit-learn versions.
+    """
+    from sklearn.ensemble import RandomForestRegressor
+
+    from src.feature_engineering import create_features
+
+    logger.warning(
+        "Rebuilding RandomForestRegressor for the current Python/scikit-learn environment..."
+    )
+    history_df = _load_cached_history_df(str(Path(CLEANED_DATA_PATH).resolve()))
+    featured_df = create_features(history_df, drop_na_lags=True)
+    train_df = featured_df[featured_df["date"] <= pd.Timestamp(TRAIN_END_DATE)]
+
+    model = RandomForestRegressor(
+        n_estimators=30,
+        max_depth=12,
+        min_samples_leaf=10,
+        max_samples=50000,
+        n_jobs=-1,
+        random_state=42,
+    )
+    model.fit(train_df[feature_cols], train_df["sales"])
+    model.n_jobs = 1
+
+    try:
+        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(model, MODEL_PATH, compress=3)
+        logger.info("Cached rebuilt compatible model to %s", MODEL_PATH)
+    except Exception as exc:
+        logger.warning("Could not persist rebuilt model to disk (using in-memory copy): %s", exc)
+
+    return model
+
+
 @lru_cache(maxsize=1)
 def get_cached_model_bundle() -> tuple[Any, dict[str, Any], list[str]]:
     """Cache loaded model, metadata, and feature list in memory for API/UI reuse."""
-    model = load_model(MODEL_PATH)
     metadata = load_model_metadata(MODEL_METADATA_PATH)
     feature_cols = load_feature_columns(FEATURE_COLUMNS_PATH)
+    try:
+        model = load_model(MODEL_PATH)
+    except (FileNotFoundError, RuntimeError, ValueError, TypeError) as exc:
+        if isinstance(exc, FileNotFoundError) or _is_cross_version_pickle_error(exc):
+            logger.warning("Model load fallback triggered: %s", exc)
+            model = _rebuild_compatible_model(feature_cols)
+        else:
+            raise
     return model, metadata, feature_cols
 
 

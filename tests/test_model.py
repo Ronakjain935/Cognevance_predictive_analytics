@@ -110,3 +110,34 @@ def test_sqlite_prediction_history_lifecycle(tmp_path: Path) -> None:
     cleared = clear_prediction_history(db_path=db_file)
     assert cleared == 3
     assert get_prediction_history(limit=10, db_path=db_file) == []
+
+
+def test_cross_version_pickle_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    import src.predict as predict_mod
+
+    assert predict_mod._is_cross_version_pickle_error(
+        RuntimeError("cinit() takes exactly 4 positional arguments (3 given)")
+    )
+    assert not predict_mod._is_cross_version_pickle_error(
+        RuntimeError("arbitrary unknown error")
+    )
+
+    sentinel_model = object()
+    predict_mod.get_cached_model_bundle.cache_clear()
+    try:
+        monkeypatch.setattr(
+            predict_mod,
+            "load_model",
+            lambda _path: (_ for _ in ()).throw(
+                RuntimeError("cinit() takes exactly 4 positional arguments (3 given)")
+            ),
+        )
+        monkeypatch.setattr(
+            predict_mod,
+            "_rebuild_compatible_model",
+            lambda _cols: sentinel_model,
+        )
+        model, _, _ = predict_mod.get_cached_model_bundle()
+        assert model is sentinel_model
+    finally:
+        predict_mod.get_cached_model_bundle.cache_clear()
