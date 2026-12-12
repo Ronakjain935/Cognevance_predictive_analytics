@@ -28,14 +28,19 @@ WEEKDAY_ORDER = [
 
 
 def load_cleaned_dataset(cleaned_path: Path = CLEANED_DATA_PATH) -> pd.DataFrame:
-    """Load cleaned CSV data or run preprocessing if it does not yet exist."""
+    """Load cleaned CSV (or compressed .csv.gz) data, or run preprocessing if missing."""
     path = Path(cleaned_path)
-    if not path.exists():
+    gz_path = Path(f"{path}.gz")
+
+    if path.exists():
+        df = pd.read_csv(path)
+    elif gz_path.exists():
+        df = pd.read_csv(gz_path)
+    else:
         logger.info("Cleaned dataset not found at %s. Running preprocessing first.", path)
         df, _ = run_preprocessing(output_path=path)
         return df
 
-    df = pd.read_csv(path)
     df["date"] = pd.to_datetime(df["date"])
     return df
 

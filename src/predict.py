@@ -88,11 +88,16 @@ def get_cached_model_bundle() -> tuple[Any, dict[str, Any], list[str]]:
 def _load_cached_history_df(cleaned_path_str: str) -> pd.DataFrame:
     """Load and cache cleaned historical sales data indexed for fast series lookup."""
     path = Path(cleaned_path_str)
-    if not path.exists():
+    gz_path = Path(f"{path}.gz")
+    if path.exists():
+        target = path
+    elif gz_path.exists():
+        target = gz_path
+    else:
         raise FileNotFoundError(
             f"Cleaned historical dataset not found at '{path}'. Run 'python -m src.preprocessing' first."
         )
-    df = pd.read_csv(path)
+    df = pd.read_csv(target)
     df["date"] = pd.to_datetime(df["date"])
     return df.sort_values(["store", "item", "date"]).reset_index(drop=True)
 

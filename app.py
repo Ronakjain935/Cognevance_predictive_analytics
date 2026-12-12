@@ -109,15 +109,33 @@ PAGES = [
 ]
 selected_page = st.sidebar.radio("Go to Page", PAGES)
 
+def _resolve_default_api_url() -> str:
+    """Read API_BASE_URL from Streamlit secrets when deployed, else environment/config."""
+    try:
+        if "API_BASE_URL" in st.secrets:
+            return str(st.secrets["API_BASE_URL"])
+    except Exception:
+        pass
+    return API_BASE_URL
+
+
 st.sidebar.divider()
 st.sidebar.subheader("Backend API Connection")
-api_url = st.sidebar.text_input("FastAPI Base URL", value=API_BASE_URL)
+default_api_url = _resolve_default_api_url()
+api_url = st.sidebar.text_input(
+    "FastAPI Base URL",
+    value=default_api_url,
+    help="Optional: enter a deployed FastAPI URL (e.g. Render/Railway) or keep localhost when running locally.",
+)
 api_status = check_api_status(api_url)
+is_local_default = api_url.strip().startswith(("http://127.0.0.1", "http://localhost"))
 if api_status["online"]:
     model_label = api_status["payload"].get("model_name", "Loaded")
     st.sidebar.success(f"FastAPI Online ({model_label})")
+elif is_local_default:
+    st.sidebar.info("Built-in ML Engine Active (Standalone Mode)")
 else:
-    st.sidebar.warning("FastAPI Offline — Local shared ML fallback enabled")
+    st.sidebar.warning("Remote FastAPI Unreachable — Built-in ML fallback active")
 
 
 # ---------------------------------------------------------------------------
@@ -313,25 +331,28 @@ def render_forecasting_page() -> None:
         source_mode = "FastAPI REST API"
 
         with st.spinner("Generating multi-step sales forecast..."):
-            try:
-                resp = requests.post(
-                    f"{api_url.rstrip('/')}/forecast",
-                    json={
-                        "store_id": int(store_id),
-                        "item_id": int(item_id),
-                        "start_date": start_date.isoformat(),
-                        "horizon_days": int(horizon_days),
-                    },
-                    timeout=30,
-                )
-                if resp.status_code == 200:
-                    result = resp.json()
-                else:
-                    detail = resp.json().get("detail", resp.text)
-                    st.error(f"API Error ({resp.status_code}): {detail}")
-            except requests.RequestException:
-                # Fallback to shared local forecasting logic if FastAPI server isn't running
-                source_mode = "Local Shared Forecasting Module (FastAPI offline)"
+            if api_status["online"]:
+                try:
+                    resp = requests.post(
+                        f"{api_url.rstrip('/')}/forecast",
+                        json={
+                            "store_id": int(store_id),
+                            "item_id": int(item_id),
+                            "start_date": start_date.isoformat(),
+                            "horizon_days": int(horizon_days),
+                        },
+                        timeout=30,
+                    )
+                    if resp.status_code == 200:
+                        result = resp.json()
+                    else:
+                        detail = resp.json().get("detail", resp.text)
+                        st.error(f"API Error ({resp.status_code}): {detail}")
+                except requests.RequestException:
+                    result = None
+
+            if result is None:
+                source_mode = "Built-in Shared ML Engine"
                 try:
                     result = generate_forecast(
                         store_id=int(store_id),
@@ -487,14 +508,16 @@ def render_history_page() -> None:
     item_filter = col_f3.number_input("Filter Item ID (0 = All)", min_value=0, max_value=50, value=0)
 
     if col_btn.button("Clear Prediction History", type="secondary"):
-        try:
-            resp = requests.delete(f"{api_url.rstrip('/')}/prediction-history", timeout=3)
-            if resp.status_code == 200:
-                st.success("Cleared prediction history via FastAPI.")
-            else:
-                clear_prediction_history()
-                st.success("Cleared local prediction history.")
-        except requests.RequestException:
+        cleared_via_api = False
+        if api_status["online"]:
+            try:
+                resp = requests.delete(f"{api_url.rstrip('/')}/prediction-history", timeout=3)
+                if resp.status_code == 200:
+                    st.success("Cleared prediction history via FastAPI.")
+                    cleared_via_api = True
+            except requests.RequestException:
+                pass
+        if not cleared_via_api:
             clear_prediction_history()
             st.success("Cleared local prediction history.")
 
@@ -502,18 +525,21 @@ def render_history_page() -> None:
     i_val = None if item_filter == 0 else int(item_filter)
 
     records: list[dict[str, Any]] = []
-    try:
-        params: dict[str, Any] = {"limit": int(limit)}
-        if s_val is not None:
-            params["store_id"] = s_val
-        if i_val is not None:
-            params["item_id"] = i_val
-        resp = requests.get(f"{api_url.rstrip('/')}/prediction-history", params=params, timeout=3)
-        if resp.status_code == 200:
-            records = resp.json().get("records", [])
-        else:
-            records = get_prediction_history(limit=int(limit), store_id=s_val, item_id=i_val)
-    except requests.RequestException:
+    loaded_via_api = False
+    if api_status["online"]:
+        try:
+            params: dict[str, Any] = {"limit": int(limit)}
+            if s_val is not None:
+                params["store_id"] = s_val
+            if i_val is not None:
+                params["item_id"] = i_val
+            resp = requests.get(f"{api_url.rstrip('/')}/prediction-history", params=params, timeout=3)
+            if resp.status_code == 200:
+                records = resp.json().get("records", [])
+                loaded_via_api = True
+        except requests.RequestException:
+            pass
+    if not loaded_via_api:
         records = get_prediction_history(limit=int(limit), store_id=s_val, item_id=i_val)
 
     if not records:
