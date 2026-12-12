@@ -1,0 +1,59 @@
+{
+    "best_model": "Random Forest Regressor",
+    "test_rows": 92000,
+    "test_date_start": "2017-07-01",
+    "test_date_end": "2017-12-31",
+    "test_metrics": {
+        "mae": 6.5115,
+        "mse": 72.0793,
+        "rmse": 8.49,
+        "r2": 0.9306
+    },
+    "residual_analysis": {
+        "mean_residual": -0.0716,
+        "std_residual": 8.4897,
+        "median_abs_error": 5.1904,
+        "p90_abs_error": 13.8225,
+        "p95_abs_error": 17.2005,
+        "max_abs_error": 58.7403
+    },
+    "validation_comparison": [
+        {
+            "Model": "Random Forest Regressor",
+            "MAE": 6.1039,
+            "MSE": 63.2951,
+            "RMSE": 7.9558,
+            "R2": 0.9326,
+            "Training Time (s)": 89.72
+        },
+        {
+            "Model": "Gradient Boosting Regressor",
+            "MAE": 6.157,
+            "MSE": 64.3079,
+            "RMSE": 8.0192,
+            "R2": 0.9315,
+            "Training Time (s)": 107.31
+        },
+        {
+            "Model": "Decision Tree Regressor",
+            "MAE": 6.3144,
+            "MSE": 68.2379,
+            "RMSE": 8.2606,
+            "R2": 0.9273,
+            "Training Time (s)": 12.23
+        },
+        {
+            "Model": "Linear Regression",
+            "MAE": 6.6204,
+            "MSE": 74.2054,
+            "RMSE": 8.6143,
+            "R2": 0.921,
+            "Training Time (s)": 2.13
+        }
+    ],
+    "charts": [
+        "C:\\Users\\HP\\OneDrive\\Music\\Desktop\\AI-Based Sales Prediction and Predictive Analytics System\\cognevance_predictive_analytics\\outputs\\model_comparison.png",
+        "C:\\Users\\HP\\OneDrive\\Music\\Desktop\\AI-Based Sales Prediction and Predictive Analytics System\\cognevance_predictive_analytics\\outputs\\actual_vs_predicted.png",
+        "C:\\Users\\HP\\OneDrive\\Music\\Desktop\\AI-Based Sales Prediction and Predictive Analytics System\\cognevance_predictive_analytics\\outputs\\residual_analysis.png"
+    ]
+}

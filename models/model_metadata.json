@@ -1,0 +1,110 @@
+{
+    "model_name": "Random Forest Regressor",
+    "trained_at_utc": "2026-12-08T11:41:53.374516+00:00",
+    "feature_columns": [
+        "store",
+        "item",
+        "year",
+        "month",
+        "day",
+        "day_of_week",
+        "day_of_year",
+        "quarter",
+        "is_weekend",
+        "lag_1",
+        "lag_7",
+        "lag_14",
+        "lag_28",
+        "rolling_mean_7",
+        "rolling_mean_14",
+        "rolling_mean_28",
+        "rolling_std_7",
+        "rolling_std_14",
+        "rolling_std_28",
+        "ewm_mean_7",
+        "prev_week_avg",
+        "prev_month_avg"
+    ],
+    "feature_count": 22,
+    "training_period": {
+        "start": "2013-01-29",
+        "end": "2016-12-31",
+        "rows": 716500
+    },
+    "validation_period": {
+        "start": "2017-01-01",
+        "end": "2017-06-30",
+        "rows": 90500
+    },
+    "test_period": {
+        "start": "2017-07-01",
+        "end": "2017-12-31",
+        "rows": 92000
+    },
+    "validation_metrics": {
+        "mae": 6.1039,
+        "mse": 63.2951,
+        "rmse": 7.9558,
+        "r2": 0.9326
+    },
+    "test_metrics": {
+        "mae": 6.5115,
+        "mse": 72.0793,
+        "rmse": 8.49,
+        "r2": 0.9306
+    },
+    "all_validation_results": [
+        {
+            "Model": "Linear Regression",
+            "MAE": 6.6204,
+            "MSE": 74.2054,
+            "RMSE": 8.6143,
+            "R2": 0.921,
+            "Training Time (s)": 2.13
+        },
+        {
+            "Model": "Decision Tree Regressor",
+            "MAE": 6.3144,
+            "MSE": 68.2379,
+            "RMSE": 8.2606,
+            "R2": 0.9273,
+            "Training Time (s)": 12.23
+        },
+        {
+            "Model": "Random Forest Regressor",
+            "MAE": 6.1039,
+            "MSE": 63.2951,
+            "RMSE": 7.9558,
+            "R2": 0.9326,
+            "Training Time (s)": 89.72
+        },
+        {
+            "Model": "Gradient Boosting Regressor",
+            "MAE": 6.157,
+            "MSE": 64.3079,
+            "RMSE": 8.0192,
+            "R2": 0.9315,
+            "Training Time (s)": 107.31
+        }
+    ],
+    "model_parameters": {
+        "bootstrap": "True",
+        "ccp_alpha": "0.0",
+        "criterion": "squared_error",
+        "max_depth": "14",
+        "max_features": "1.0",
+        "max_leaf_nodes": "None",
+        "max_samples": "150000",
+        "min_impurity_decrease": "0.0",
+        "min_samples_leaf": "10",
+        "min_samples_split": "2",
+        "min_weight_fraction_leaf": "0.0",
+        "monotonic_cst": "None",
+        "n_estimators": "80",
+        "n_jobs": "-1",
+        "oob_score": "False",
+        "random_state": "42",
+        "verbose": "0",
+        "warm_start": "False"
+    }
+}

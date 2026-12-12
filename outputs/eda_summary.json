@@ -1,0 +1,317 @@
+{
+    "rows": 913000,
+    "columns": 4,
+    "dtypes": {
+        "date": "datetime64[ns]",
+        "store": "int64",
+        "item": "int64",
+        "sales": "int64"
+    },
+    "missing_values": {
+        "date": 0,
+        "store": 0,
+        "item": 0,
+        "sales": 0
+    },
+    "duplicate_rows": 0,
+    "date_min": "2013-01-01",
+    "date_max": "2017-12-31",
+    "total_days": 1826,
+    "unique_stores": 10,
+    "unique_items": 50,
+    "total_sales": 47704512,
+    "avg_sales_per_record": 52.25,
+    "median_sales_per_record": 47.0,
+    "std_sales_per_record": 28.8,
+    "min_sales": 0,
+    "max_sales": 231,
+    "avg_total_daily_sales": 26125.14,
+    "peak_daily_sales": {
+        "date": "2017-07-02",
+        "total_sales": 44936
+    },
+    "lowest_daily_sales": {
+        "date": "2013-01-21",
+        "total_sales": 11709
+    },
+    "yearly_sales": [
+        {
+            "year": 2013,
+            "total_sales": 7941243,
+            "avg_record_sales": 43.51,
+            "yoy_growth_pct": null
+        },
+        {
+            "year": 2014,
+            "total_sales": 9135482,
+            "avg_record_sales": 50.06,
+            "yoy_growth_pct": 15.04
+        },
+        {
+            "year": 2015,
+            "total_sales": 9536887,
+            "avg_record_sales": 52.26,
+            "yoy_growth_pct": 4.39
+        },
+        {
+            "year": 2016,
+            "total_sales": 10357160,
+            "avg_record_sales": 56.6,
+            "yoy_growth_pct": 8.6
+        },
+        {
+            "year": 2017,
+            "total_sales": 10733740,
+            "avg_record_sales": 58.82,
+            "yoy_growth_pct": 3.64
+        }
+    ],
+    "overall_growth_pct": 35.16,
+    "monthly_seasonality": [
+        {
+            "month": 1,
+            "month_name": "Jan",
+            "avg_sales": 35.52,
+            "total_sales": 2753149
+        },
+        {
+            "month": 2,
+            "month_name": "Feb",
+            "avg_sales": 39.38,
+            "total_sales": 2776177
+        },
+        {
+            "month": 3,
+            "month_name": "Mar",
+            "avg_sales": 47.31,
+            "total_sales": 3666182
+        },
+        {
+            "month": 4,
+            "month_name": "Apr",
+            "avg_sales": 55.15,
+            "total_sales": 4136467
+        },
+        {
+            "month": 5,
+            "month_name": "May",
+            "avg_sales": 59.13,
+            "total_sales": 4582437
+        },
+        {
+            "month": 6,
+            "month_name": "Jun",
+            "avg_sales": 63.03,
+            "total_sales": 4726911
+        },
+        {
+            "month": 7,
+            "month_name": "Jul",
+            "avg_sales": 67.0,
+            "total_sales": 5192393
+        },
+        {
+            "month": 8,
+            "month_name": "Aug",
+            "avg_sales": 59.11,
+            "total_sales": 4580655
+        },
+        {
+            "month": 9,
+            "month_name": "Sep",
+            "avg_sales": 55.07,
+            "total_sales": 4130457
+        },
+        {
+            "month": 10,
+            "month_name": "Oct",
+            "avg_sales": 51.19,
+            "total_sales": 3967520
+        },
+        {
+            "month": 11,
+            "month_name": "Nov",
+            "avg_sales": 55.22,
+            "total_sales": 4141356
+        },
+        {
+            "month": 12,
+            "month_name": "Dec",
+            "avg_sales": 39.37,
+            "total_sales": 3050808
+        }
+    ],
+    "weekday_sales": [
+        {
+            "weekday": "Monday",
+            "avg_sales": 41.43,
+            "total_sales": 5385853
+        },
+        {
+            "weekday": "Tuesday",
+            "avg_sales": 48.23,
+            "total_sales": 6293481
+        },
+        {
+            "weekday": "Wednesday",
+            "avg_sales": 48.37,
+            "total_sales": 6312090
+        },
+        {
+            "weekday": "Thursday",
+            "avg_sales": 51.72,
+            "total_sales": 6749880
+        },
+        {
+            "weekday": "Friday",
+            "avg_sales": 55.16,
+            "total_sales": 7198021
+        },
+        {
+            "weekday": "Saturday",
+            "avg_sales": 58.66,
+            "total_sales": 7655482
+        },
+        {
+            "weekday": "Sunday",
+            "avg_sales": 62.14,
+            "total_sales": 8109705
+        }
+    ],
+    "top_10_stores": [
+        {
+            "store": 2,
+            "total_sales": 6120128,
+            "avg_sales": 67.03
+        },
+        {
+            "store": 8,
+            "total_sales": 5856169,
+            "avg_sales": 64.14
+        },
+        {
+            "store": 3,
+            "total_sales": 5435144,
+            "avg_sales": 59.53
+        },
+        {
+            "store": 10,
+            "total_sales": 5360158,
+            "avg_sales": 58.71
+        },
+        {
+            "store": 9,
+            "total_sales": 5025976,
+            "avg_sales": 55.05
+        },
+        {
+            "store": 4,
+            "total_sales": 5012639,
+            "avg_sales": 54.9
+        },
+        {
+            "store": 1,
+            "total_sales": 4315603,
+            "avg_sales": 47.27
+        },
+        {
+            "store": 5,
+            "total_sales": 3631016,
+            "avg_sales": 39.77
+        },
+        {
+            "store": 6,
+            "total_sales": 3627670,
+            "avg_sales": 39.73
+        },
+        {
+            "store": 7,
+            "total_sales": 3320009,
+            "avg_sales": 36.36
+        }
+    ],
+    "top_10_items": [
+        {
+            "item": 15,
+            "total_sales": 1607442,
+            "avg_sales": 88.03
+        },
+        {
+            "item": 28,
+            "total_sales": 1604713,
+            "avg_sales": 87.88
+        },
+        {
+            "item": 13,
+            "total_sales": 1539621,
+            "avg_sales": 84.32
+        },
+        {
+            "item": 18,
+            "total_sales": 1538876,
+            "avg_sales": 84.28
+        },
+        {
+            "item": 25,
+            "total_sales": 1473334,
+            "avg_sales": 80.69
+        },
+        {
+            "item": 45,
+            "total_sales": 1471467,
+            "avg_sales": 80.58
+        },
+        {
+            "item": 38,
+            "total_sales": 1470330,
+            "avg_sales": 80.52
+        },
+        {
+            "item": 22,
+            "total_sales": 1469971,
+            "avg_sales": 80.5
+        },
+        {
+            "item": 36,
+            "total_sales": 1406548,
+            "avg_sales": 77.03
+        },
+        {
+            "item": 8,
+            "total_sales": 1405108,
+            "avg_sales": 76.95
+        }
+    ],
+    "highlights": {
+        "top_store": 2,
+        "top_store_total_sales": 6120128,
+        "bottom_store": 7,
+        "bottom_store_total_sales": 3320009,
+        "top_item": 15,
+        "top_item_total_sales": 1607442,
+        "bottom_item": 5,
+        "bottom_item_total_sales": 335230,
+        "peak_month_name": "Jul",
+        "peak_month_avg_sales": 67.0,
+        "low_month_name": "Jan",
+        "low_month_avg_sales": 35.52,
+        "peak_weekday": "Sunday",
+        "peak_weekday_avg_sales": 62.14,
+        "low_weekday": "Monday",
+        "low_weekday_avg_sales": 41.43,
+        "top_store_item_pair": {
+            "store": 2,
+            "item": 28,
+            "total_sales": 205677,
+            "avg_sales": 112.64
+        },
+        "monthly_points_count": 60
+    },
+    "business_insights": [
+        "Consistent Multi-Year Growth: Annual sales grew by 35.16% from 2013 (7,941,243 units) to 2017 (10,733,740 units).",
+        "Strong Summer Peak Seasonality: Average unit sales peak in Jul (67.00 units/record) and reach their lowest level in Jan (35.52 units/record).",
+        "Weekend Demand Surge: Sunday is the busiest day (62.14 avg units), whereas Monday is the quietest (41.43 avg units).",
+        "Store Performance Gap: Store 2 leads all stores with 6,120,128 total units sold, compared to Store 7 at 3,320,009 units.",
+        "Top Product & Store-Item Leader: Item 15 is the #1 product overall (1,607,442 units), and Store 2 + Item 28 is the highest-volume store-item pair (205,677 units, 112.64 avg/day)."
+    ]
+}

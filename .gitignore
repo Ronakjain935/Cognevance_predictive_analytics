@@ -1,0 +1,41 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python Cache & Build Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+
+# Environment Variables & Secrets
+.env
+.env.local
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test & Coverage Reports
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Large local data, database, and generated CSVs
+dataset/*.csv
+dataset/*.xlsx
+database/*.db
+outputs/*.csv
+!outputs/evaluation_results.csv
