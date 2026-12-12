@@ -2,6 +2,9 @@
 
 from datetime import date, timedelta
 from pathlib import Path
+import socket
+import threading
+import time
 from typing import Any
 
 import pandas as pd
@@ -109,6 +112,62 @@ PAGES = [
 ]
 selected_page = st.sidebar.radio("Go to Page", PAGES)
 
+def _is_port_open(host: str, port: int) -> bool:
+    """Return True if a TCP service is already listening on host:port."""
+    try:
+        with socket.create_connection((host, port), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+@st.cache_resource(show_spinner=False)
+def ensure_embedded_api_running() -> str:
+    """
+    Start FastAPI inside a background daemon thread when localhost:8000 is not already running.
+
+    This enables full FastAPI HTTP endpoints in single-process deployments such as
+    Streamlit Community Cloud while sharing the in-memory cached model and dataset.
+    """
+    if _is_port_open("127.0.0.1", 8000):
+        return "external"
+
+    try:
+        import uvicorn
+        from api import app as fastapi_app
+
+        class _BackgroundServer(uvicorn.Server):
+            def install_signal_handlers(self) -> None:
+                return
+
+        config = uvicorn.Config(
+            fastapi_app,
+            host="127.0.0.1",
+            port=8000,
+            log_level="warning",
+        )
+        server = _BackgroundServer(config=config)
+        thread = threading.Thread(
+            target=server.run,
+            daemon=True,
+            name="embedded-fastapi-server",
+        )
+        thread.start()
+
+        for _ in range(30):
+            try:
+                resp = requests.get("http://127.0.0.1:8000/health", timeout=0.5)
+                if resp.status_code == 200:
+                    return "embedded"
+            except Exception:
+                pass
+            time.sleep(0.2)
+    except Exception:
+        return "failed"
+
+    return "failed"
+
+
 def _resolve_default_api_url() -> str:
     """Read API_BASE_URL from Streamlit secrets when deployed, else environment/config."""
     try:
@@ -122,17 +181,20 @@ def _resolve_default_api_url() -> str:
 st.sidebar.divider()
 st.sidebar.subheader("Backend API Connection")
 default_api_url = _resolve_default_api_url()
+is_local_default = default_api_url.strip().startswith(("http://127.0.0.1", "http://localhost"))
+backend_mode = ensure_embedded_api_running() if is_local_default else "remote"
+
 api_url = st.sidebar.text_input(
     "FastAPI Base URL",
     value=default_api_url,
-    help="Optional: enter a deployed FastAPI URL (e.g. Render/Railway) or keep localhost when running locally.",
+    help="Uses built-in FastAPI on 127.0.0.1:8000 automatically, or enter a remote FastAPI URL.",
 )
 api_status = check_api_status(api_url)
-is_local_default = api_url.strip().startswith(("http://127.0.0.1", "http://localhost"))
 if api_status["online"]:
     model_label = api_status["payload"].get("model_name", "Loaded")
-    st.sidebar.success(f"FastAPI Online ({model_label})")
-elif is_local_default:
+    suffix = " • Embedded" if backend_mode == "embedded" else ""
+    st.sidebar.success(f"FastAPI Online ({model_label}{suffix})")
+elif api_url.strip().startswith(("http://127.0.0.1", "http://localhost")):
     st.sidebar.info("Built-in ML Engine Active (Standalone Mode)")
 else:
     st.sidebar.warning("Remote FastAPI Unreachable — Built-in ML fallback active")
